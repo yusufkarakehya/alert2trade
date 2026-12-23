@@ -1,0 +1,51 @@
+{
+  "name": "alert2trade",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/main.cjs",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node build.mjs && electron .",
+    "typecheck": "tsc --noEmit",
+    "test": "node test/run.mjs",
+    "dist": "node build.mjs && electron-builder --publish never"
+  },
+  "dependencies": {
+    "@ngrok/ngrok": "^1.8.1"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/ws": "^8.18.2",
+    "@vitejs/plugin-react": "^5.2.0",
+    "drizzle-orm": "^0.45.4",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "electron-updater": "^6.8.11",
+    "esbuild": "^0.28.2",
+    "jsdom": "^29.1.1",
+    "lightweight-charts": "^5.4.0",
+    "pino": "^9.14.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsx": "^4.23.16",
+    "typescript": "5.9",
+    "vite": "^7.3.8",
+    "vitest": "^3.2.7",
+    "ws": "^8.23.4",
+    "zod": "^4.6.7"
+  },
+  "description": "Sends your own TradingView and Telegram signals to your own Binance account.",
+  "author": "Alert2Trade contributors",
+  "license": "Apache-2.0",
+  "overrides": {
+    "electron-updater": {
+      "semver": "7.8.6"
+    }
+  }
+}

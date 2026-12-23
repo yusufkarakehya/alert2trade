@@ -1,0 +1,150 @@
+/* Futures position info */
+.futures-meta {
+  margin-top: 2px;
+  white-space: nowrap;
+}
+
+.futures-liq {
+  cursor: help;
+  text-decoration: underline dotted var(--border-strong);
+  text-underline-offset: 2px;
+}
+
+.pnl-cell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+}
+
+.futures-roe {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* Chart dialog */
+dialog.modal:has(.chart-dialog) {
+  max-width: 1000px;
+  width: calc(100% - 32px);
+}
+
+.chart-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chart-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+
+.chart-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-size: 13px;
+}
+
+.chart-meta-pair {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.chart-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.chart-actions .segmented {
+  margin-bottom: 0;
+}
+
+.chart-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 420px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.chart-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.chart-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  text-align: center;
+  background: var(--surface);
+}
+
+/* Account open orders */
+.account-orders-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.account-orders-body {
+  margin-top: 12px;
+}
+
+.account-orders-symbol {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.badge-own {
+  background: var(--demo-bg);
+  color: var(--demo-text);
+  border: 1px solid var(--demo-border);
+  font-size: 11px;
+  padding: 1px 6px;
+}
+
+/* In a narrow window the table scrolls sideways; the action buttons stay visible. */
+.side-inline {
+  display: none;
+}
+
+@media (max-width: 1000px) {
+  .side-column {
+    display: none;
+  }
+
+  .side-inline {
+    display: inline;
+  }
+
+  .position-actions {
+    position: sticky;
+    right: 0;
+    background: var(--surface);
+  }
+
+  .position-actions .btn-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

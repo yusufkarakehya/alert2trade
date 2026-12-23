@@ -1,0 +1,41 @@
+appId: io.github.alert2trade
+productName: Alert2Trade
+directories:
+  output: out
+files:
+  - dist/**
+  - package.json
+extraResources:
+  - LICENSE
+  - dist/THIRD-PARTY-LICENSES.txt
+electronLanguages: [en-US]
+# Everything except ngrok is already bundled into dist/, and ngrok ships ready-made binaries.
+npmRebuild: false
+artifactName: Alert2Trade-${version}-${os}-${arch}.${ext}
+publish:
+  provider: github
+  owner: yusufkarakehya
+  repo: alert2trade
+# Other programs cannot start the app as plain Node or attach a debugger to read the keys.
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+win:
+  target: [{ target: nsis, arch: [x64] }]
+nsis:
+  oneClick: true
+  perMachine: false
+  deleteAppDataOnUninstall: false
+  artifactName: Alert2Trade-Setup-${version}.${ext}
+mac:
+  target: [{ target: dmg, arch: [x64, arm64] }]
+  category: public.app-category.finance
+  # No Apple certificate: ad-hoc signature, without it Apple silicon refuses to start the app.
+  identity: "-"
+  hardenedRuntime: false
+linux:
+  target: [{ target: AppImage, arch: [x64] }]
+  category: Office

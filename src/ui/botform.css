@@ -1,0 +1,7 @@
+.scaled-entry .tp-row {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+}
+
+.guard-fields {
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}

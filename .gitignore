@@ -1,0 +1,9 @@
+node_modules/
+.data/
+.env
+*.pem
+dist/
+out/
+PUBLIC_KEY.txt
+spikes/
+.local/

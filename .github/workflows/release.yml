@@ -1,0 +1,72 @@
+name: Build
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      SMOKE_NGROK: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      # One Mac builds for both processor types; npm only fetched its own.
+      - if: runner.os == 'macOS'
+        run: npm install --no-save --force @ngrok/ngrok-darwin-x64@1.8.1 @ngrok/ngrok-darwin-arm64@1.8.1
+      - run: npm run typecheck
+      - if: runner.os != 'Linux'
+        run: npm test
+      - if: runner.os == 'Linux'
+        run: xvfb-run -a npm test
+      - run: npm run dist
+      # Open what was just built, the way a user would.
+      - if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          ./out/Alert2Trade-Setup-*.exe //S
+          node test/smoke.mjs "$LOCALAPPDATA/Programs/alert2trade/Alert2Trade.exe"
+      - if: runner.os == 'macOS'
+        run: |
+          hdiutil attach out/Alert2Trade-*-mac-arm64.dmg -mountpoint /tmp/dmg -nobrowse
+          cp -R /tmp/dmg/Alert2Trade.app /tmp/Alert2Trade.app
+          codesign --verify --deep --strict --verbose=2 /tmp/Alert2Trade.app
+          codesign --verify --deep --strict out/mac/Alert2Trade.app
+          node test/smoke.mjs /tmp/Alert2Trade.app/Contents/MacOS/Alert2Trade
+      - if: runner.os == 'Linux'
+        run: |
+          chmod +x out/*.AppImage
+          APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a node test/smoke.mjs "$(ls -d "$PWD"/out/*.AppImage)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.os }}
+          if-no-files-found: error
+          path: |
+            out/*.exe
+            out/*.dmg
+            out/*.AppImage
+            out/*.blockmap
+            out/latest*.yml
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: files, merge-multiple: true }
+      - run: cd files && sha256sum *.exe *.dmg *.AppImage > SHA256SUMS.txt
+      # Draft: nobody sees it until a person publishes it.
+      - run: gh release create "$GITHUB_REF_NAME" files/* --draft --generate-notes --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
