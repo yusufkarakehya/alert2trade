@@ -20,10 +20,10 @@ Alert2Trade is a free, open-source desktop app that places orders on your Binanc
 | Mac (Intel) | [Alert2Trade-\<version\>-mac-x64.dmg](https://github.com/yusufkarakehya/alert2trade/releases/latest) |
 | Linux 64-bit | [Alert2Trade-\<version\>-linux-x86_64.AppImage](https://github.com/yusufkarakehya/alert2trade/releases/latest) |
 
-The files are not signed with a paid certificate, so your system warns you the first time:
+The first time you open the app:
 
-- **Windows**: Click **More info**, then **Run anyway**.
-- **macOS**: Try to open the app. Then open **System Settings -> Privacy & Security** and click **Open Anyway**.
+- **Windows**: The installer is not signed with a paid certificate, so Windows may warn you. Click **More info**, then **Run anyway**.
+- **macOS**: The app is signed and notarized by Apple. Drag it to **Applications**, open it, and click **Open** if macOS asks.
 - **Linux**: Make the file executable before running it. A system keyring (such as GNOME Keyring or KWallet) is needed, otherwise Alert2Trade will not save keys.
 
 You can check your download against `SHA256SUMS.txt` on the [release page](https://github.com/yusufkarakehya/alert2trade/releases/latest).

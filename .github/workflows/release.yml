@@ -12,9 +12,14 @@ jobs:
       matrix:
         os: [windows-latest, macos-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    # Apple's notarization can take a while.
+    timeout-minutes: ${{ matrix.os == 'macos-latest' && 120 || 30 }}
+    # Only a Mac build of a tag may read the signing secrets, after a person approves it.
+    environment: ${{ matrix.os == 'macos-latest' && github.ref_type == 'tag' && 'release' || '' }}
     env:
       SMOKE_NGROK: '1'
+      SIGN_MAC: ${{ matrix.os == 'macos-latest' && github.ref_type == 'tag' }}
+      APPLE_TEAM_ID: 4T2L99K678
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,7 +33,37 @@ jobs:
         run: npm test
       - if: runner.os == 'Linux'
         run: xvfb-run -a npm test
-      - run: npm run dist
+      - if: env.SIGN_MAC != 'true'
+        run: npm run dist
+      - if: env.SIGN_MAC == 'true'
+        run: node build.mjs
+      # The secrets exist only in this step. electron-builder.yml stays ad-hoc so anyone can build without a certificate.
+      - name: Sign and notarize (macOS)
+        if: env.SIGN_MAC == 'true'
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+        run: |
+          for name in CSC_LINK CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD; do
+            [ -n "${!name}" ] || { echo "::error::$name is missing from the release environment"; exit 1; }
+          done
+          npx --no-install electron-builder --mac --publish never -c.forceCodeSigning=true -c.mac.identity="$APPLE_TEAM_ID" -c.mac.hardenedRuntime=true
+      # electron-builder only warns when it skips notarization, so check what is inside each disk image.
+      - name: Check signature and notarization (macOS)
+        if: env.SIGN_MAC == 'true'
+        run: |
+          for arch in arm64 x64; do
+            mnt=$(mktemp -d)
+            hdiutil attach out/Alert2Trade-*-mac-"$arch".dmg -mountpoint "$mnt" -nobrowse -readonly
+            app="$mnt/Alert2Trade.app"
+            codesign --verify --deep --strict --verbose=2 "$app"
+            codesign --verify -R="anchor apple generic and certificate leaf[subject.OU] = \"$APPLE_TEAM_ID\"" "$app"
+            codesign --verify -R="notarized" --check-notarization "$app"
+            xcrun stapler validate "$app"
+            hdiutil detach "$mnt"
+          done
       # Open what was just built, the way a user would.
       - if: runner.os == 'Windows'
         shell: bash
